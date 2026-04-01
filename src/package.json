@@ -1,0 +1,38 @@
+{
+  "name": "ai-web-translator",
+  "version": "4.0.0",
+  "description": "AI-powered web translation extension with history, dictionary, and caching",
+  "scripts": {
+    "test": "jest --config=jest.config.js",
+    "test:unit": "jest --testPathPattern=unit --config=jest.config.js",
+    "test:integration": "jest --testPathPattern=integration --config=jest.config.js",
+    "test:e2e": "node tests/e2e/run-e2e.js",
+    "test:coverage": "jest --coverage --config=jest.config.js",
+    "test:watch": "jest --watch --config=jest.config.js",
+    "build": "npm run build:prod",
+    "build:dev": "echo 'Development build (no bundling required for Chrome extensions)'",
+    "build:prod": "echo 'Production build ready in src/ directory'",
+    "lint": "eslint src/**/*.js tests/**/*.js",
+    "format": "prettier --write 'src/**/*.{js,html,css}' 'tests/**/*.js'"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "puppeteer": "^21.6.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.1.1"
+  },
+  "keywords": [
+    "chrome-extension",
+    "translation",
+    "ai",
+    "google-gemini",
+    "i18n"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  }
+}

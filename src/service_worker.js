@@ -29,7 +29,7 @@ chrome.runtime.onInstalled.addListener(async () => {
     try {
         const data = await new Promise((resolve, reject) => {
             chrome.storage.sync.get(
-                ['targetLanguage', 'promptTemplate', 'displayMode', 'textDirection'],
+                ['targetLanguage', 'promptTemplate', 'displayMode', 'textDirection', 'geminiApiKey'],
                 (data) => {
                     if (chrome.runtime.lastError) {
                         reject(new Error(chrome.runtime.lastError.message));
@@ -124,6 +124,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             }
         });
         return true; // Required for async sendResponse
+    } else if (message.action === 'translatePage') {
+        // Handle translation request from popup
+        handleTranslatePage(message, sender, sendResponse);
+        return true; // Required for async sendResponse
     } else if (
         message.action === 'translateComplete' ||
         message.action === 'translateError'
@@ -139,5 +143,61 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
     }
 });
+
+/**
+ * Handle translate page request
+ * @param {Object} message - Message from popup
+ * @param {Object} sender - Message sender
+ * @param {Function} sendResponse - Response callback
+ */
+async function handleTranslatePage(message, sender, sendResponse) {
+    try {
+        const { tabId, targetLanguage, promptTemplate, textDirection, displayMode } = message;
+        
+        // Get API key
+        const apiKeyData = await new Promise((resolve) => {
+            chrome.storage.sync.get(['geminiApiKey'], (data) => {
+                resolve(data);
+            });
+        });
+        
+        if (!apiKeyData.geminiApiKey) {
+            throw new Error('API key not found. Please add your Gemini API key in the extension options.');
+        }
+        
+        // Validate API key format (basic check)
+        if (typeof apiKeyData.geminiApiKey !== 'string' || apiKeyData.geminiApiKey.trim().length < 20) {
+            throw new Error('Invalid API key format. Please check your API key.');
+        }
+        
+        // Send message to content script with API key
+        await chrome.tabs.sendMessage(tabId, {
+            action: 'translate',
+            targetLanguage,
+            promptTemplate,
+            textDirection,
+            displayMode,
+            apiKey: apiKeyData.geminiApiKey
+        });
+        
+        sendResponse({ success: true });
+    } catch (error) {
+        console.error('Translation error:', error);
+        sendResponse({ 
+            success: false, 
+            error: error.message 
+        });
+        
+        // Also notify popup about the error
+        try {
+            chrome.runtime.sendMessage({
+                action: 'translateError',
+                error: error.message
+            });
+        } catch (e) {
+            // Popup might be closed
+        }
+    }
+}
 
 console.log('AI Web Translator service worker loaded (refactored version)');

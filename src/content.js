@@ -13,7 +13,7 @@ let isTranslating = false;
 /**
  * Main translation function
  */
-async function translatePage(targetLanguage, promptTemplate, displayMode, textDirection = 'auto') {
+async function translatePage(targetLanguage, promptTemplate, displayMode, textDirection = 'auto', apiKey = null) {
     if (isTranslating) {
         return {
             success: false,
@@ -24,19 +24,24 @@ async function translatePage(targetLanguage, promptTemplate, displayMode, textDi
     try {
         isTranslating = true;
 
-        // Get API key from background service worker
-        const apiKeyResponse = await new Promise((resolve) => {
-            chrome.runtime.sendMessage({ action: 'getApiKey' }, (response) => {
-                resolve(response);
+        // Use provided API key or fetch from service worker
+        let apiKeyToUse = apiKey;
+        
+        if (!apiKeyToUse) {
+            // Get API key from background service worker
+            const apiKeyResponse = await new Promise((resolve) => {
+                chrome.runtime.sendMessage({ action: 'getApiKey' }, (response) => {
+                    resolve(response);
+                });
             });
-        });
 
-        if (!apiKeyResponse.success) {
-            DomUtils.showApiKeyDialog();
-            throw new Error(apiKeyResponse.message || 'Failed to get API key');
+            if (!apiKeyResponse.success) {
+                DomUtils.showApiKeyDialog();
+                throw new Error(apiKeyResponse.message || 'Failed to get API key');
+            }
+
+            apiKeyToUse = apiKeyResponse.apiKey;
         }
-
-        const apiKey = apiKeyResponse.apiKey;
 
         // If display mode is original-only, restore original text and exit
         if (displayMode === 'original-only') {
@@ -86,7 +91,7 @@ async function translatePage(targetLanguage, promptTemplate, displayMode, textDi
             textsToTranslate,
             targetLanguage,
             promptTemplate,
-            apiKey
+            apiKeyToUse
         );
 
         // Process the translation result and apply to elements
@@ -149,7 +154,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             message.targetLanguage,
             message.promptTemplate,
             message.displayMode,
-            message.textDirection
+            message.textDirection,
+            message.apiKey  // Pass API key directly from service worker
         )
             .then((result) => {
                 // Remove progress indicator

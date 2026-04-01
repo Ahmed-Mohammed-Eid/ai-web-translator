@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>AI Web Translator</title>
+		<link rel="stylesheet" href="styles/main.css" />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
+		/>
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/icon?family=Material+Icons"
+		/>
+	</head>
+	<body>
+		<div class="container">
+			<header>
+				<h1>AI Web Translator</h1>
+				<div class="powered-by">Powered by Gemini AI</div>
+				<button id="theme-toggle" class="theme-toggle tooltip" data-tooltip="Toggle dark mode">
+					<span class="material-icons">dark_mode</span>
+				</button>
+			</header>
+
+			<main>
+				<!-- Tabs Navigation -->
+				<div class="tabs">
+					<button class="tab-btn active" data-tab="translate">
+						<span class="material-icons">translate</span>
+						Translate
+					</button>
+					<button class="tab-btn" data-tab="history">
+						<span class="material-icons">history</span>
+						History
+					</button>
+				</div>
+
+				<!-- Translate Tab -->
+				<div id="translate-tab" class="tab-content active">
+					<div class="form-group">
+						<label for="target-language">
+							<span class="material-icons" style="font-size: 14px; vertical-align: middle; margin-right: 4px;">language</span>
+							Translate to:
+						</label>
+						<select id="target-language" class="select-styled">
+							<option value="es">Spanish</option>
+							<option value="fr">French</option>
+							<option value="de">German</option>
+							<option value="it">Italian</option>
+							<option value="pt">Portuguese</option>
+							<option value="ru">Russian</option>
+							<option value="ja">Japanese</option>
+							<option value="ko">Korean</option>
+							<option value="zh">Chinese (Simplified)</option>
+							<option value="ar">Arabic</option>
+						</select>
+					</div>
+
+					<div class="form-group">
+						<label for="prompt-template">
+							<span class="material-icons" style="font-size: 14px; vertical-align: middle; margin-right: 4px;">edit</span>
+							Prompt template:
+						</label>
+						<textarea
+							id="prompt-template"
+							rows="3"
+							placeholder="Translate the following text to {language} while maintaining the original meaning and tone."
+							class="animate-fade-in"
+						></textarea>
+					</div>
+
+					<div class="form-group">
+						<label>
+							<span class="material-icons" style="font-size: 14px; vertical-align: middle; margin-right: 4px;">swap_horiz</span>
+							Text direction:
+						</label>
+						<div class="display-options card">
+							<div class="option">
+								<input
+									type="radio"
+									id="auto"
+									name="text-direction"
+									value="auto"
+									checked
+								/>
+								<label for="auto">
+									<span class="radio-custom"></span>
+									Auto Detect
+								</label>
+							</div>
+							<div class="option">
+								<input
+									type="radio"
+									id="ltr"
+									name="text-direction"
+									value="ltr"
+								/>
+								<label for="ltr">
+									<span class="radio-custom"></span>
+									Left to Right (LTR)
+								</label>
+							</div>
+							<div class="option">
+								<input
+									type="radio"
+									id="rtl"
+									name="text-direction"
+									value="rtl"
+								/>
+								<label for="rtl">
+									<span class="radio-custom"></span>
+									Right to Left (RTL)
+								</label>
+							</div>
+						</div>
+					</div>
+
+					<div class="form-group">
+						<label>
+							<span class="material-icons" style="font-size: 14px; vertical-align: middle; margin-right: 4px;">visibility</span>
+							Display mode:
+						</label>
+						<div class="display-options card">
+							<div class="option">
+								<input
+									type="radio"
+									id="replace"
+									name="display-mode"
+									value="replace"
+									checked
+								/>
+								<label for="replace">
+									<span class="radio-custom"></span>
+									Replace original text
+								</label>
+							</div>
+							<div class="option">
+								<input
+									type="radio"
+									id="add-below"
+									name="display-mode"
+									value="add-below"
+								/>
+								<label for="add-below">
+									<span class="radio-custom"></span>
+									Add below original
+								</label>
+							</div>
+							<div class="option">
+								<input
+									type="radio"
+									id="original-only"
+									name="display-mode"
+									value="original-only"
+								/>
+								<label for="original-only">
+									<span class="radio-custom"></span>
+									Show original only
+								</label>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- History Tab -->
+				<div id="history-tab" class="tab-content">
+					<div class="history-header">
+						<h3>Recent Translations</h3>
+						<div class="history-actions">
+							<button id="clear-history-btn" class="icon-btn tooltip" data-tooltip="Clear all history">
+								<span class="material-icons">delete_sweep</span>
+							</button>
+						</div>
+					</div>
+					<div id="history-list" class="history-list">
+						<div class="loading-state">
+							<span class="material-icons spinning">refresh</span>
+							<p>Loading history...</p>
+						</div>
+					</div>
+					<div id="history-empty" class="empty-state hidden">
+						<span class="material-icons">history</span>
+						<p>No translation history yet</p>
+						<small>Translations you make will appear here</small>
+					</div>
+				</div>
+			</main>
+			<footer>
+				<div id="progress-container" class="progress-container hidden">
+					<div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+				</div>
+				<button id="translate-btn" class="primary-btn animate-scale-in">
+					<span class="material-icons">translate</span>
+					Translate Page
+				</button>
+				<div id="status" class="status"></div>
+				<div class="text-center mt-1">
+					<a
+						href="#"
+						id="options-link"
+						class="tooltip"
+						data-tooltip="Configure your API key and preferences"
+					>
+						<span class="material-icons" style="font-size: 16px; vertical-align: middle;">settings</span>
+						Configure API Key
+					</a>
+				</div>
+			</footer>
+		</div>
+		<script src="services/cacheService.js"></script>
+		<script src="services/historyService.js"></script>
+		<script src="services/dictionaryService.js"></script>
+		<script src="popup.js"></script>
+	</body>
+</html>
